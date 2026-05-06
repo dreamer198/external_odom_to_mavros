@@ -1,0 +1,10 @@
+external_odom_to_mavros_bridge:
+  ros__parameters:
+    input_type: pose_stamped
+    input_topic: /external_pose
+    output_topic: /mavros/vision_pose/pose
+    output_frame_id: map
+    publish_rate: 30.0
+    max_input_age: 0.2
+    use_input_stamp: false
+    use_input_frame_id: false
