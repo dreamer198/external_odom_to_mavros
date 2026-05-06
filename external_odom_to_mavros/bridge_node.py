@@ -1,11 +1,26 @@
 #!/usr/bin/env python3
 
+import os
 from typing import Optional
 
 import rclpy
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
+
+
+def default_output_topic():
+    domain_id = os.getenv("ROS_DOMAIN_ID", "0")
+
+    try:
+        uav_id = int(domain_id)
+    except ValueError:
+        uav_id = 0
+
+    if uav_id < 0:
+        uav_id = 0
+
+    return f"/uav{uav_id}/vision_pose/pose"
 
 
 class ExternalOdomToMavrosBridge(Node):
@@ -16,7 +31,7 @@ class ExternalOdomToMavrosBridge(Node):
 
         self.declare_parameter("input_type", "odometry")
         self.declare_parameter("input_topic", "/Odometry")
-        self.declare_parameter("output_topic", "/mavros/vision_pose/pose")
+        self.declare_parameter("output_topic", default_output_topic())
         self.declare_parameter("output_frame_id", "map")
         self.declare_parameter("publish_rate", 30.0)
         self.declare_parameter("max_input_age", 0.2)

@@ -1,7 +1,23 @@
+import os
+
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+
+
+def default_output_topic():
+    domain_id = os.getenv("ROS_DOMAIN_ID", "0")
+
+    try:
+        uav_id = int(domain_id)
+    except ValueError:
+        uav_id = 0
+
+    if uav_id < 0:
+        uav_id = 0
+
+    return f"/uav{uav_id}/vision_pose/pose"
 
 
 def generate_launch_description():
@@ -11,7 +27,7 @@ def generate_launch_description():
             DeclareLaunchArgument("input_topic", default_value="/Odometry"),
             DeclareLaunchArgument(
                 "output_topic",
-                default_value="/mavros/vision_pose/pose",
+                default_value=default_output_topic(),
             ),
             DeclareLaunchArgument("output_frame_id", default_value="map"),
             DeclareLaunchArgument("publish_rate", default_value="30.0"),

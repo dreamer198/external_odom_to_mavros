@@ -9,7 +9,7 @@ The package subscribes to either:
 
 and republishes the pose to:
 
-- `/mavros/vision_pose/pose`
+- `/uav<ROS_DOMAIN_ID>/vision_pose/pose`
 
 This is useful when feeding FAST-LIO2, FAST-LIO, LIO-SAM, VINS, OpenVINS, motion capture, UWB, or other external localization results into PX4 EKF2.
 
@@ -50,7 +50,6 @@ FAST-LIO2 commonly publishes `nav_msgs/msg/Odometry` on `/Odometry`.
 ros2 launch external_odom_to_mavros bridge.launch.py \
   input_type:=odometry \
   input_topic:=/Odometry \
-  output_topic:=/mavros/vision_pose/pose \
   output_frame_id:=map \
   publish_rate:=30.0
 ```
@@ -62,9 +61,19 @@ If your localization node already publishes `geometry_msgs/msg/PoseStamped`:
 ```bash
 ros2 launch external_odom_to_mavros bridge.launch.py \
   input_type:=pose_stamped \
-  input_topic:=/external_pose \
-  output_topic:=/mavros/vision_pose/pose
+  input_topic:=/external_pose
 ```
+
+By default, the output topic is selected from `ROS_DOMAIN_ID`:
+
+```text
+ROS_DOMAIN_ID=1 -> /uav1/vision_pose/pose
+ROS_DOMAIN_ID=2 -> /uav2/vision_pose/pose
+ROS_DOMAIN_ID=3 -> /uav3/vision_pose/pose
+```
+
+If `ROS_DOMAIN_ID` is unset, invalid, or less than `1`, the bridge uses
+`/uav1/vision_pose/pose`.
 
 ### Run With YAML
 
@@ -79,7 +88,7 @@ ros2 run external_odom_to_mavros bridge_node \
 |-----------|---------|-------------|
 | `input_type` | `odometry` | Input message type. Use `odometry` or `pose_stamped`. |
 | `input_topic` | `/Odometry` | External localization input topic. |
-| `output_topic` | `/mavros/vision_pose/pose` | MAVROS vision pose topic. |
+| `output_topic` | `/uav<ROS_DOMAIN_ID>/vision_pose/pose` | MAVROS vision pose topic. |
 | `output_frame_id` | `map` | Frame ID used for the output message. |
 | `publish_rate` | `30.0` | Output publish rate in Hz. |
 | `max_input_age` | `0.2` | Stop publishing if input data is older than this many seconds. |
