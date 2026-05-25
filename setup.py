@@ -26,6 +26,7 @@ setup(
     entry_points={
         "console_scripts": [
             "bridge_node = external_odom_to_mavros.bridge_node:main",
+            "odom_transformer = external_odom_to_mavros.odom_transformer:main",
         ],
     },
 )
